@@ -7,6 +7,27 @@ with real listings by calling the site's existing Laravel REST API.
 The Laravel application was not changed. The agent is a separate Python service that sits in
 front of the API the website already uses.
 
+## What I built
+
+I designed and wrote this agent end to end, on top of the Laravel REST API I had already built
+for muisca.ca:
+
+- **The agent loop** (`agent.py`): a tool-calling loop on the Claude API that plans multi-step
+  lookups, validates every tool request before it runs, feeds errors back to the model so it can
+  correct itself, and caps each question at 8 model calls to bound cost.
+- **Four tools over a production API** (`tools.py`, `muisca_api.py`): search options, filtered
+  search, property details and agents, each mapped to an existing read-only endpoint, with
+  responses cleaned of HTML and trimmed to save tokens.
+- **Guardrails in the prompt and the code**: answers come only from live data, listing text is
+  treated as untrusted content (prompt-injection defence), and unknown filters are rejected
+  instead of silently returning unfiltered results.
+- **Two ways to use it**: a command-line chat, and a FastAPI `POST /chat` service with CORS for
+  the Next.js website.
+- **A test suite of 33 tests** (pytest) that runs with no network and no API key, using saved API
+  responses and a scripted model, so the agent's behaviour is exact and repeatable.
+
+**Stack:** Python, Claude API (tool use), FastAPI, httpx, pytest, Laravel REST API.
+
 ## How it works
 
 ```mermaid
